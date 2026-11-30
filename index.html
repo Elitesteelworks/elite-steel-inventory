@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1E2A4A">
+<title>ELITE STEEL | إدارة المخزون</title>
+<style>
+:root{--navy:#1E2A4A;--yellow:#FFCB05;--bg:#f3f5f9;--ink:#202a3d;--muted:#6b7280;--line:#e3e7ef;--white:#fff;--red:#b42318;--green:#16804a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:18px max(16px,calc((100% - 1280px)/2));border-bottom:5px solid var(--yellow)}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border:2px solid var(--yellow);display:grid;place-items:center;color:var(--yellow);font-weight:bold;font-size:19px;border-radius:10px}
+h1{font-size:20px;margin:0}header p{margin:5px 0 0;color:#d7deed;font-size:12px}
+main{max-width:1280px;margin:22px auto;padding:0 15px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px;align-items:center}
+button,.filebtn{border:0;border-radius:9px;padding:10px 13px;font-weight:bold;cursor:pointer;font:inherit;font-size:13px}
+.primary{background:var(--yellow);color:var(--navy)}.dark{background:var(--navy);color:white}.light,.filebtn{background:white;border:1px solid var(--line);color:var(--navy)}.danger{background:#fff0f0;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.search{flex:1;min-width:190px;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 4px 16px #1e2a4a08}.stat b{display:block;color:var(--navy);font-size:22px;margin-bottom:3px}.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 14px}.tab{background:#e8ebf2;color:var(--navy);white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:15px;align-items:start}.panel h2{font-size:17px;color:var(--navy);margin:0 0 13px}
+label{display:block;font-size:12px;font-weight:bold;margin:11px 0 5px}input,textarea,select{width:100%;padding:10px;border:1px solid #d8deea;border-radius:8px;font:inherit;background:white}textarea{min-height:65px;resize:vertical}
+.form-actions{display:flex;gap:8px;margin-top:13px}.form-actions button{flex:1}.preview{max-width:100%;max-height:110px;object-fit:contain;display:none;margin-top:8px;border-radius:8px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}th{background:#f7f8fb;color:var(--navy);white-space:nowrap}td img{width:45px;height:42px;object-fit:cover;border-radius:6px}.actions{white-space:nowrap}.actions button{padding:7px 8px;font-size:11px;margin:2px}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:13px}.hint{font-size:11px;color:var(--muted);line-height:1.7}.badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#eef2f8;color:var(--navy);font-size:11px}
+.hidden{display:none!important}.section{display:none}.section.active{display:block}.topline{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:11px}.stat b{font-size:18px}}
+@media(max-width:480px){.stats{gap:6px}.stat span{font-size:10px}.stat b{font-size:16px}.toolbar button,.filebtn{flex:1;text-align:center}.search{order:5;flex-basis:100%}}
+</style></head>
+<body>
+<header><div class="brand"><div class="mark">ES</div><div><h1>ELITE STEEL</h1><p>نظام إدارة المواد والمخزون</p></div></div></header>
+<main>
+<div class="toolbar">
+<input id="search" class="search" placeholder="ابحث باسم الصنف أو المعدن أو المواصفات...">
+<button class="light" id="backup">نسخة احتياطية</button>
+<label class="filebtn" style="margin:0">استيراد نسخة<input id="restore" type="file" accept=".json,application/json" hidden></label>
+<button class="dark" id="csv">تصدير Excel</button>
+</div>
+<div class="stats">
+<div class="stat"><b id="itemCount">0</b><span>عدد الأصناف</span></div>
+<div class="stat"><b id="qtyTotal">0</b><span>مجموع الكميات</span></div>
+<div class="stat"><b id="valueTotal">0</b><span>قيمة المخزون</span></div>
+</div>
+<nav class="tabs">
+<button class="tab active" data-tab="inventory">المخزون</button>
+<button class="tab" data-tab="movement">حركة المواد</button>
+<button class="tab" data-tab="history">سجل الحركات</button>
+</nav>
+<section id="inventory" class="section active">
+<div class="grid">
+<div class="panel">
+<h2 id="formTitle">إضافة صنف جديد</h2>
+<form id="itemForm">
+<input id="editId" type="hidden">
+<label for="name">اسم الصنف *</label><input id="name" required placeholder="مثال: أنبوب ستانلس">
+<label for="qty">الكمية الافتتاحية *</label><input id="qty" type="number" min="0" step="any" required placeholder="0">
+<label for="specs">المواصفات</label><textarea id="specs" placeholder="المقاس، السماكة، الطول..."></textarea>
+<label for="price">سعر الوحدة</label><input id="price" type="number" min="0" step="any" placeholder="0">
+<label for="metal">نوع المعدن</label><input id="metal" placeholder="ستانلس 304، حديد، ألمنيوم...">
+<label for="photo">صورة الصنف</label><input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="معاينة الصورة">
+<div class="form-actions"><button class="primary" type="submit">حفظ الصنف</button><button class="light" type="button" id="clear">تفريغ</button></div>
+</form><p class="hint">البيانات محفوظة محلياً في هذا المتصفح والجهاز. احتفظ بنسخة احتياطية بانتظام.</p>
+</div>
+<div class="panel"><div class="topline"><h2>قائمة المواد</h2><span class="badge" id="shownCount">0 صنف</span></div>
+<div class="table-wrap"><table><thead><tr><th>الصورة</th><th>الصنف والمواصفات</th><th>الكمية</th><th>نوع المعدن</th><th>سعر الوحدة</th><th>قيمة المخزون</th><th>إجراءات</th></tr></thead><tbody id="itemsRows"></tbody></table><div id="itemsEmpty" class="empty">لا توجد أصناف. أضف أول صنف من النموذج.</div></div></div>
+</div></section>
+<section id="movement" class="section"><div class="panel" style="max-width:620px"><h2>تسجيل حركة مواد</h2>
+<form id="moveForm"><label for="moveItem">الصنف *</label><select id="moveItem" required><option value="">اختر الصنف</option></select>
+<label for="moveType">نوع الحركة</label><select id="moveType"><option value="in">إدخال إلى المستودع</option><option value="out">إخراج من المستودع</option></select>
+<label for="moveQty">الكمية *</label><input id="moveQty" type="number" min="0.001" step="any" required placeholder="أدخل الكمية">
+<label for="moveNote">ملاحظات / رقم فاتورة</label><textarea id="moveNote" placeholder="اختياري"></textarea>
+<div class="form-actions"><button class="primary" type="submit">تسجيل الحركة وتحديث المخزون</button></div></form><p class="hint">لا يمكن إخراج كمية أكبر من الرصيد المتوفر. كل حركة تُسجّل في سجل الحركات.</p></div></section>
+<section id="history" class="section"><div class="panel"><div class="topline"><h2>سجل حركات المخزون</h2><button class="light" id="clearHistory">مسح السجل</button></div><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>نوع الحركة</th><th>الكمية</th><th>الرصيد بعد الحركة</th><th>ملاحظات</th></tr></thead><tbody id="historyRows"></tbody></table><div id="historyEmpty" class="empty">لا توجد حركات مسجلة بعد.</div></div></div></section>
+</main>
+<script>
+const KEY='eliteSteelInventory_v2';let state={items:[],moves:[]},photoData=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('ar',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){alert('تعذر الحفظ. قد تكون مساحة التخزين ممتلئة بسبب الصور.');return false}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');state={items:Array.isArray(x.items)?x.items:[],moves:Array.isArray(x.moves)?x.moves:[]}}catch(e){state={items:[],moves:[]}}}
+function resetForm(){$('itemForm').reset();$('editId').value='';photoData=null;$('preview').style.display='none';$('formTitle').textContent='إضافة صنف جديد'}
+function render(){
+ const q=$('search').value.trim().toLowerCase(), filtered=state.items.filter(x=>(x.name+' '+x.metal+' '+x.specs).toLowerCase().includes(q));
+ $('itemsRows').innerHTML=filtered.map(x=>'<tr><td>'+(x.photo?'<img src="'+x.photo+'" alt="">':'—')+'</td><td><b>'+esc(x.name)+'</b><br><span class="hint">'+esc(x.specs)+'</span></td><td>'+fmt(x.qty)+'</td><td>'+esc(x.metal||'—')+'</td><td>'+fmt(x.price)+'</td><td>'+fmt(x.qty*x.price)+'</td><td class="actions"><button class="light" data-edit="'+esc(x.id)+'">تعديل</button><button class="danger" data-delete="'+esc(x.id)+'">حذف</button></td></tr>').join('');
+ $('itemsEmpty').style.display=filtered.length?'none':'block';$('shownCount').textContent=filtered.length+' صنف';
+ $('itemCount').textContent=fmt(state.items.length);$('qtyTotal').textContent=fmt(state.items.reduce((a,x)=>a+Number(x.qty||0),0));$('valueTotal').textContent=fmt(state.items.reduce((a,x)=>a+Number(x.qty||0)*Number(x.price||0),0));
+ $('moveItem').innerHTML='<option value="">اختر الصنف</option>'+state.items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' — المتوفر: '+fmt(x.qty)+'</option>').join('');
+ $('historyRows').innerHTML=state.moves.slice().reverse().map(m=>'<tr><td>'+new Date(m.date).toLocaleString('ar')+'</td><td>'+esc(m.name)+'</td><td><span class="badge">'+(m.type==='in'?'إدخال':'إخراج')+'</span></td><td>'+fmt(m.qty)+'</td><td>'+fmt(m.balance)+'</td><td>'+esc(m.note||'—')+'</td></tr>').join('');
+ $('historyEmpty').style.display=state.moves.length?'none':'block';
+}
+$('itemForm').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value,old=state.items.find(x=>x.id===id);const item={id:id||'i-'+Date.now(),name:$('name').value.trim(),qty:Number($('qty').value),specs:$('specs').value.trim(),price:Number($('price').value||0),metal:$('metal').value.trim(),photo:photoData??old?.photo??null};if(old){item.qty=old.qty;const initial=Number($('qty').value);if(initial!==old.qty){alert('تعديل الكمية مباشرة غير مسموح بعد تسجيل الحركات. استخدم صفحة حركة المواد لتعديل الرصيد.');return}state.items=state.items.map(x=>x.id===id?item:x)}else state.items.push(item);if(save()){resetForm();render()}});
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>900000){alert('حجم الصورة كبير. اختر صورة أقل من 900 كيلوبايت.');e.target.value='';return}const r=new FileReader();r.onload=()=>{photoData=r.result;$('preview').src=photoData;$('preview').style.display='block'};r.readAsDataURL(f)});
+$('itemsRows').addEventListener('click',e=>{const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit){const x=state.items.find(v=>v.id===edit);if(!x)return;$('editId').value=x.id;$('name').value=x.name;$('qty').value=x.qty;$('qty').disabled=true;$('specs').value=x.specs;$('price').value=x.price;$('metal').value=x.metal;photoData=x.photo;$('preview').src=x.photo||'';$('preview').style.display=x.photo?'block':'none';$('formTitle').textContent='تعديل بيانات الصنف';window.scrollTo({top:0,behavior:'smooth'})}if(del&&confirm('حذف الصنف؟ سيتم الإبقاء على سجل حركاته.')){if(state.moves.some(m=>m.itemId===del)){alert('لا يمكن حذف صنف له حركات مسجلة.');return}state.items=state.items.filter(x=>x.id!==del);save();render()}});
+$('clear').onclick=()=>{$('qty').disabled=false;resetForm()};
+$('moveForm').addEventListener('submit',e=>{e.preventDefault();const item=state.items.find(x=>x.id===$('moveItem').value),qty=Number($('moveQty').value),type=$('moveType').value;if(!item||qty<=0)return;if(type==='out'&&qty>item.qty){alert('الكمية المطلوبة أكبر من الرصيد المتوفر ('+fmt(item.qty)+').');return}item.qty+=type==='in'?qty:-qty;state.moves.push({id:'m-'+Date.now(),itemId:item.id,name:item.name,type,qty,balance:item.qty,note:$('moveNote').value.trim(),date:new Date().toISOString()});if(save()){$('moveForm').reset();render();alert('تم تسجيل الحركة وتحديث الرصيد')}});
+$('search').addEventListener('input',render);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));}));
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('backup').onclick=()=>download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'elite-steel-backup.json');
+$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.items)||!Array.isArray(x.moves))throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة الاحتياطية. متابعة؟'))return;state=x;if(save())render()}catch(_){alert('ملف النسخة الاحتياطية غير صالح')}e.target.value=''};
+$('csv').onclick=()=>{const rows=[['اسم الصنف','الكمية','المواصفات','سعر الوحدة','نوع المعدن','قيمة المخزون'],...state.items.map(x=>[x.name,x.qty,x.specs,x.price,x.metal,x.qty*x.price])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'elite-steel-inventory.csv')};
+$('clearHistory').onclick=()=>{if(confirm('مسح سجل الحركات؟ لن تتغير كميات المخزون.')){state.moves=[];save();render()}};
+$('qty').addEventListener('change',()=>{if($('editId').value)$('qty').value=state.items.find(x=>x.id===$('editId').value)?.qty??''});
+load();render();
+</script></body></html>
